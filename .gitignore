@@ -1,0 +1,37 @@
+# 排除所有原始 PDF 檔案
+data/raw/**/*.pdf
+
+# 排除虛擬環境
+.venv/
+__pycache__/
+
+# 排除環境變數
+.env
+
+data/vector_db/# 排除所有原始 PDF 檔案 (包含子資料夾)
+data/raw/**/*.pdf
+
+# 排除自動生成的向量資料庫
+# 注意：你之前寫 data/raw/vector_db，但根據結構應該在 data/ 下
+data/vector_db/
+data/chroma_db/
+
+# 排除處理後的文字檔 (如果你不想把 150 個 txt 傳上去的話)
+# 但助教說「建議 commit」以便驗證，所以這行可以先不加
+# data/processed/*.txt
+
+# 排除 Python 環境與暫存
+.venv/
+env/
+venv/
+test_env/
+__pycache__/
+*.py[cod]
+
+# 排除包含真實金鑰的環境變數檔
+.env
+
+# 排除 Mac 系統產生的雜物
+.DS_Store
+
+.sh
