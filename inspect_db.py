@@ -38,5 +38,10 @@ def inspect():
             print(f"內容節錄: {results['documents'][i][:100]}...") # 只印前100字
             print("-" * 30)
 
+    all_metadatas = collection.get(include=['metadatas'])['metadatas']
+    distinct_sources = set([m['source'] for m in all_metadatas])
+    print(f"📊 資料庫內實際存在的檔案數：{len(distinct_sources)}")
+    print(f"📄 檔案清單：{distinct_sources}")
+
 if __name__ == "__main__":
     inspect()

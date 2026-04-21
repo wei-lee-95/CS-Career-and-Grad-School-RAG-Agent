@@ -3,7 +3,7 @@ import argparse
 from dotenv import load_dotenv
 
 # 只有在需要時才載入大型套件，加速 --help 的反應速度
-def get_rag_response(query, embed_model, collection, top_k=3, model="gemini/gemini-2.5-flash", chat_history=[]):
+def get_rag_response(query, embed_model, collection, top_k=8, model="gemini/gemini-2.5-flash", chat_history=[]):
     from litellm import completion
     
     # 1. Query Embedding
@@ -56,7 +56,7 @@ def interactive_mode(embed_model, collection, model, top_k):
 def main():
     parser = argparse.ArgumentParser(description="AIASE2026 RAG Query CLI")
     parser.add_argument("--query", type=str, help="單次查詢的問題")
-    parser.add_argument("--top-k", type=int, default=3, help="檢索相關片段的數量")
+    parser.add_argument("--top-k", type=int, default=8, help="檢索相關片段的數量")
     parser.add_argument("--model", type=str, default="gemini-2.5-flash", help="指定的 LLM 模型")
     
     args = parser.parse_args()

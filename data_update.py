@@ -18,14 +18,49 @@ def clean_text(text):
     return text.strip()
 
 def process_raw_file(file_path: Path):
-    """根據格式讀取文字內容"""
     if file_path.suffix.lower() == ".pdf":
-        import fitz  # 延遲載入 PyMuPDF
-        text = []
+        import fitz  # PyMuPDF
+        from litellm import completion 
+        import base64
+        import time # 導入時間模組
+        
+        print(f"👁️ 正在使用 Gemini 視覺辨識讀取手寫筆記: {file_path.name}...")
+        
+        text_content = []
         with fitz.open(str(file_path)) as doc:
-            for page in doc:
-                text.append(page.get_text())
-        return "\n".join(text)
+            for page_index, page in enumerate(doc):
+                # 1. 渲染圖片
+                pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
+                img_data = pix.tobytes("png")
+                encoded_image = base64.b64encode(img_data).decode('utf-8')
+                
+                # 2. 呼叫 Gemini
+                try:
+                    response = completion(
+                        model="gemini/gemini-2.5-flash",
+                        messages=[{
+                            "role": "user",
+                            "content": [
+                                {"type": "text", "text": "你是一位資工考研專家。請精準辨識這張手寫筆記圖片中的所有文字內容，包含公式、代碼、設計圖的描述。請以結構化的 Markdown 格式輸出。"},
+                                {
+                                    "type": "image_url",
+                                    "image_url": {"url": f"data:image/png;base64,{encoded_image}"}
+                                }
+                            ]
+                        }]
+                    )
+                    page_text = response.choices[0].message.content
+                    text_content.append(f"--- Page {page_index + 1} ---\n{page_text}")
+                    print(f"  ✅ 已完成第 {page_index + 1} 頁辨識")
+                    
+                    # 💡 建議：每頁辨識完停 1 秒，保護你的 API 額度不被 Rate Limit
+                    time.sleep(1) 
+                    
+                except Exception as e:
+                    print(f"  ❌ 第 {page_index + 1} 頁辨識失敗: {e}")
+                    text_content.append(f"--- Page {page_index + 1} --- [辨識失敗]")
+                
+        return "\n\n".join(text_content)
     else:
         return file_path.read_text(encoding="utf-8", errors="ignore")
 
